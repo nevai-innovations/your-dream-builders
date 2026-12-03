@@ -176,10 +176,10 @@ function PasswordGate({ onUnlock }: { onUnlock: (password: string) => void }) {
       <form onSubmit={submit} className="relative z-10 flex w-full max-w-md flex-col items-center">
         {logoImage && <img src={logoImage} alt="Your Dream Builders" className="mb-6 h-14 w-auto" />}
         <h1 className="text-center font-display text-3xl font-black uppercase tracking-tight text-ivory">
-          Update Website Photos
+          Admin Portal
         </h1>
         <p className="mt-2 mb-8 text-center font-sans text-sm text-ivory-dim">
-          Enter the password to manage project photos and happy-client handovers.
+          Enter the password to manage the website&rsquo;s photos, client handovers and stats.
         </p>
 
         <div className="flex w-full items-center gap-3 rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 backdrop-blur-md">
@@ -889,6 +889,9 @@ function StatsPanel({ password }: { password: string }) {
 }
 
 export default function UpdatePage() {
+  useEffect(() => {
+    document.title = "Admin Portal — Your Dream Builders";
+  }, []);
   const [password, setPassword] = useState(() => sessionStorage.getItem(PASSWORD_KEY) || "");
   const [tab, setTab] = useState<"work" | "clients" | "founder" | "stats">("work");
   const [photos, setPhotos] = useState<Photo[] | null>(null);
@@ -938,7 +941,7 @@ export default function UpdatePage() {
 
       <div className="mx-auto max-w-5xl px-6 py-12">
         {logoImage && <img src={logoImage} alt="Your Dream Builders" className="mb-4 h-9 w-auto" />}
-        <h1 className="font-display text-3xl font-black uppercase tracking-tight text-ivory">Update Website</h1>
+        <h1 className="font-display text-3xl font-black uppercase tracking-tight text-ivory">Admin Portal</h1>
         <p className="mt-1.5 font-sans text-sm text-ivory-dim">
           Changes here go live on the site immediately — no waiting.
         </p>

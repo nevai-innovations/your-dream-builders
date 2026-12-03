@@ -4,14 +4,22 @@ import './index.css'
 import App from './App.tsx'
 import UpdatePage from './pages/UpdatePage.tsx'
 
-// update.yourdreambuilders.in serves the photo-management page instead of the
-// marketing site -- same deployment, split by hostname. Also answers on the
-// /update path so it works locally and on hosts without the subdomain set up.
-const isUpdateSite =
-  window.location.hostname.startsWith('update.') || window.location.pathname.startsWith('/update')
+// The admin portal (photos, Happy Clients, founder photo, stats) is served by
+// the same deployment, at /admin -- or on an admin./update. subdomain if one is
+// set up. The old /update address still works and is switched to /admin.
+const path = window.location.pathname
+if (path === '/update' || path.startsWith('/update/')) {
+  window.history.replaceState(null, '', '/admin' + path.slice('/update'.length) + window.location.search)
+}
+const host = window.location.hostname
+const isAdminSite =
+  host.startsWith('admin.') ||
+  host.startsWith('update.') ||
+  window.location.pathname === '/admin' ||
+  window.location.pathname.startsWith('/admin/')
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {isUpdateSite ? <UpdatePage /> : <App />}
+    {isAdminSite ? <UpdatePage /> : <App />}
   </StrictMode>,
 )
