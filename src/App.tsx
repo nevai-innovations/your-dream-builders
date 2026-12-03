@@ -8,9 +8,11 @@ import Stats from "./components/Stats";
 import Services from "./components/Services";
 import Founder from "./components/Founder";
 import HappyClients from "./components/HappyClients";
+import ReviewOnGoogle from "./components/ReviewOnGoogle";
 import CTA from "./components/CTA";
 import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
+import LogoWatermark from "./components/LogoWatermark";
 
 function App() {
   useLenis();
@@ -27,9 +29,11 @@ function App() {
         <Services />
         <Founder />
         <HappyClients />
+        <ReviewOnGoogle />
         <CTA />
       </main>
       <Footer />
+      <LogoWatermark />
       <WhatsAppButton />
     </>
   );

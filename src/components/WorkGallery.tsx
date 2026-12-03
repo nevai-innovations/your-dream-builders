@@ -232,12 +232,13 @@ export default function WorkGallery() {
             {/* brand watermark, centred behind the photos as they fly past */}
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-0 flex select-none items-center justify-center text-center font-display font-black uppercase leading-[0.85] tracking-tight text-white/[0.1]"
+              className="pointer-events-none absolute inset-0 flex select-none flex-col items-center justify-center text-center font-display uppercase text-white/[0.1]"
             >
-              <span className="text-[19vw] md:text-[12.5vw]">
+              <span className="whitespace-nowrap text-[17vw] font-black leading-[0.85] tracking-tight md:text-[12.5vw]">
                 Your Dream
-                <br />
-                Builders
+              </span>
+              <span className="mt-[1.5vw] whitespace-nowrap text-[4.6vw] font-bold leading-none tracking-[0.12em] md:text-[3.4vw]">
+                Design - Construction - Renovation
               </span>
             </div>
 

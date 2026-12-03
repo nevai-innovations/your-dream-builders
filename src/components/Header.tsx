@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { logoImage } from "../data/media";
 
 const LINKS = [
@@ -10,26 +10,21 @@ const LINKS = [
 ];
 
 export default function Header() {
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   return (
     <header className="fixed top-0 left-0 z-50 w-full pointer-events-none">
-      <div
-        className={`pointer-events-auto mx-auto flex max-w-7xl items-center justify-between px-6 py-4 transition-all duration-500 md:px-10 ${
-          scrolled ? "bg-charcoal/80 backdrop-blur-md shadow-lg shadow-black/20" : ""
-        }`}
-      >
-        <a href="#top" className="flex items-center gap-2" data-cursor-hover>
+      {/* Fully transparent bar: the logo and menu float over the page. The bar
+          itself ignores clicks so it never blocks content beneath it. */}
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3 md:px-10">
+        <a href="#top" className="pointer-events-auto flex items-center gap-2" data-cursor-hover>
           {logoImage ? (
-            <img src={logoImage} alt="Your Dream Builders" className="h-11 w-auto" />
+            <img
+              src={logoImage}
+              alt="Your Dream Builders"
+              // soft shadow keeps the logo readable over photos and video
+              className="h-20 w-auto drop-shadow-[0_4px_14px_rgba(0,0,0,0.55)] md:h-[7.5rem]"
+            />
           ) : (
             <span className="font-display text-2xl font-black uppercase tracking-tight text-gradient-brand">
               Your Dream
@@ -37,7 +32,7 @@ export default function Header() {
           )}
         </a>
 
-        <nav className="hidden items-center gap-1 rounded-full border border-white/15 bg-white/10 p-1.5 shadow-lg shadow-black/10 backdrop-blur-xl md:flex">
+        <nav className="pointer-events-auto hidden items-center gap-1 rounded-full border border-white/15 bg-white/10 p-1.5 shadow-lg shadow-black/10 backdrop-blur-xl md:flex">
           {LINKS.map((link) => (
             <a
               key={link.href}
@@ -50,7 +45,7 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="pointer-events-auto flex items-center gap-3">
           <button
             aria-label="Toggle menu"
             data-cursor-hover

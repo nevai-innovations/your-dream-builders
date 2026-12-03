@@ -9,6 +9,11 @@ export const BUSINESS = {
   serviceArea: "Pathanamthitta District",
   address: "Ranni Perunad, Pathanamthitta, Kerala — near Perunad Arch Bridge",
   mapsUrl: "https://maps.app.goo.gl/5HynJGCkuZcZiUQW6",
+  // "Review us on Google" button. For now this opens the Google Maps listing
+  // (customers tap "Write a review" there). Replace with the direct review link
+  // from Google Business Profile -> "Ask for reviews" (g.page/r/.../review)
+  // to open the review box straight away.
+  googleReviewUrl: "https://maps.app.goo.gl/5HynJGCkuZcZiUQW6",
   phones: [
     { display: "+91 94964 69314", tel: "+919496469314" },
     { display: "+91 90488 10030", tel: "+919048810030" },

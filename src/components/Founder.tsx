@@ -3,6 +3,7 @@ import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import { founderImage } from "../data/media";
 import { BUSINESS } from "../data/business";
+import { useSiteStats } from "../lib/useSiteStats";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -43,6 +44,8 @@ function useFounderPhoto(): string | undefined | null {
 export default function Founder() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const photo = useFounderPhoto();
+  // same editable number as the stats band, so the two never disagree
+  const { projectsCompleted } = useSiteStats();
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -94,7 +97,7 @@ export default function Founder() {
             <p className="-mt-4 font-sans text-base leading-relaxed text-ivory/90 md:text-lg">
               When we started Your Dream in {BUSINESS.established}, we made ourselves one promise: every
               family who trusts us with their home should feel proud on the day we hand over the keys. More than{" "}
-              {BUSINESS.projectsCompleted} projects later, that promise still guides every decision we make. For
+              {projectsCompleted} projects later, that promise still guides every decision we make. For
               us, the best part of this work is not the building itself, but the smile on a family&rsquo;s face
               when they step into their new home.
             </p>

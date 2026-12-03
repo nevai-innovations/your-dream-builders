@@ -1,19 +1,20 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
-import { BUSINESS, yearsExperience } from "../data/business";
+import { useSiteStats } from "../lib/useSiteStats";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Real figures from the client questionnaire (see data/business.ts).
-const STATS = [
-  { value: BUSINESS.projectsCompleted, suffix: "+", label: "Projects Completed" },
-  { value: yearsExperience, suffix: "+", label: "Years Experience" },
-];
-
 export default function Stats() {
   const sectionRef = useRef<HTMLDivElement>(null);
+  // editable from the /update page; defaults come from data/business.ts
+  const { projectsCompleted, yearsExperience } = useSiteStats();
+  const STATS = [
+    { value: projectsCompleted, suffix: "+", label: "Projects Completed" },
+    { value: yearsExperience, suffix: "+", label: "Years Experience" },
+  ];
 
+  // Count-up: re-runs if the numbers change after an admin update.
   useEffect(() => {
     const ctx = gsap.context(() => {
       const counters = gsap.utils.toArray<HTMLSpanElement>(".stat-value");
@@ -34,7 +35,13 @@ export default function Stats() {
           },
         });
       });
+    }, sectionRef);
+    return () => ctx.revert();
+  }, [projectsCompleted, yearsExperience]);
 
+  // Fade-in: once only, so a number update doesn't make the band flash.
+  useEffect(() => {
+    const ctx = gsap.context(() => {
       gsap.from(".stat-item", {
         autoAlpha: 0,
         y: 30,

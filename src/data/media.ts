@@ -32,3 +32,11 @@ const heroVideoModules = import.meta.glob("../assets/video/*.{mp4,webm}", {
 }) as Record<string, string>;
 
 export const heroVideo: string | undefined = Object.values(heroVideoModules)[0];
+
+// The logo mark alone (no "YOUR DREAM" caption) -- used for the background watermark.
+const logoMarkModules = import.meta.glob("../assets/logo-mark/*.{png,svg,webp}", {
+  eager: true,
+  import: "default",
+}) as Record<string, string>;
+
+export const logoMarkImage: string | undefined = Object.values(logoMarkModules)[0];

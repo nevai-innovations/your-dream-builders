@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { logoImage, founderImage } from "../data/media";
+import { BUSINESS, yearsExperience as autoYears } from "../data/business";
 
 const PASSWORD_KEY = "ydb-update-password";
 
@@ -770,9 +771,126 @@ function FounderPhotoPanel({ password }: { password: string }) {
   );
 }
 
+/** Numbers in the blue stats band. Empty = use the site's built-in default. */
+function StatsPanel({ password }: { password: string }) {
+  const [projects, setProjects] = useState("");
+  const [years, setYears] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState("");
+
+  useEffect(() => {
+    fetch("/api/settings", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data: { stats?: { projectsCompleted: number | null; yearsExperience: number | null } }) => {
+        setProjects(data.stats?.projectsCompleted?.toString() ?? "");
+        setYears(data.stats?.yearsExperience?.toString() ?? "");
+      })
+      .catch(() => {})
+      .finally(() => setLoaded(true));
+  }, []);
+
+  const isCount = (v: string) => v.trim() === "" || /^\d{1,6}$/.test(v.trim());
+
+  const save = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSaved("");
+    if (!isCount(projects) || !isCount(years)) {
+      setError("Use whole numbers only (e.g. 45), or leave a box empty for the default");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const data = await callApi("/api/settings", password, {
+        stats: {
+          projectsCompleted: projects.trim() === "" ? null : Number(projects),
+          yearsExperience: years.trim() === "" ? null : Number(years),
+        },
+      });
+      setProjects(data.stats.projectsCompleted?.toString() ?? "");
+      setYears(data.stats.yearsExperience?.toString() ?? "");
+      setSaved("Saved — live on the website now.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const shownProjects = projects.trim() === "" ? BUSINESS.projectsCompleted : Number(projects);
+  const shownYears = years.trim() === "" ? autoYears : Number(years);
+
+  return (
+    <form onSubmit={save} className="mx-auto flex max-w-lg flex-col gap-5 rounded-2xl border border-white/10 bg-charcoal-2 p-7">
+      <div>
+        <h2 className="font-display text-xl font-bold uppercase tracking-tight text-ivory">Stats</h2>
+        <p className="mt-1 font-sans text-sm text-ivory-dim">The numbers in the blue band on the website.</p>
+      </div>
+
+      <label className="font-sans text-xs font-semibold uppercase tracking-wide text-ivory-dim">
+        Projects completed
+        <input
+          type="text"
+          inputMode="numeric"
+          value={projects}
+          disabled={!loaded}
+          placeholder={`Default: ${BUSINESS.projectsCompleted}`}
+          onChange={(e) => setProjects(e.target.value)}
+          className={`${inputClass} mt-1.5 normal-case`}
+        />
+        <span className="mt-1 block font-normal normal-case tracking-normal text-ivory-dim/70">
+          Also used in the founder&rsquo;s note (&ldquo;More than {Number.isFinite(shownProjects) ? shownProjects : "…"} projects later&rdquo;).
+        </span>
+      </label>
+
+      <label className="font-sans text-xs font-semibold uppercase tracking-wide text-ivory-dim">
+        Years experience
+        <input
+          type="text"
+          inputMode="numeric"
+          value={years}
+          disabled={!loaded}
+          placeholder={`Automatic: ${autoYears} (since ${BUSINESS.established})`}
+          onChange={(e) => setYears(e.target.value)}
+          className={`${inputClass} mt-1.5 normal-case`}
+        />
+        <span className="mt-1 block font-normal normal-case tracking-normal text-ivory-dim/70">
+          Leave empty to count automatically from {BUSINESS.established} (goes up by itself each year).
+        </span>
+      </label>
+
+      <div className="rounded-xl border border-white/10 bg-gradient-to-br from-brand-navy via-brand-deep to-brand-blue p-4 text-center">
+        <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.25em] text-white/70">Preview</p>
+        <div className="mt-2 grid grid-cols-2 gap-3">
+          <p className="font-display text-3xl font-black text-white">
+            {Number.isFinite(shownProjects) ? shownProjects : "–"}+
+            <span className="block font-sans text-[10px] font-medium tracking-[0.2em] text-white/75">PROJECTS COMPLETED</span>
+          </p>
+          <p className="font-display text-3xl font-black text-white">
+            {Number.isFinite(shownYears) ? shownYears : "–"}+
+            <span className="block font-sans text-[10px] font-medium tracking-[0.2em] text-white/75">YEARS EXPERIENCE</span>
+          </p>
+        </div>
+      </div>
+
+      {error && <p className="font-sans text-xs text-red-400">{error}</p>}
+      {saved && <p className="font-sans text-xs text-emerald-400">{saved}</p>}
+      <button
+        type="submit"
+        disabled={busy || !loaded}
+        className="rounded-lg bg-gradient-to-r from-brand-sky to-brand-blue py-3 font-sans text-sm font-bold text-charcoal transition-transform hover:scale-[1.01] disabled:opacity-60"
+      >
+        {busy ? "Saving…" : "Save stats"}
+      </button>
+    </form>
+  );
+}
+
 export default function UpdatePage() {
   const [password, setPassword] = useState(() => sessionStorage.getItem(PASSWORD_KEY) || "");
-  const [tab, setTab] = useState<"work" | "clients" | "founder">("work");
+  const [tab, setTab] = useState<"work" | "clients" | "founder" | "stats">("work");
   const [photos, setPhotos] = useState<Photo[] | null>(null);
   const [clients, setClients] = useState<Client[] | null>(null);
   const [clientsEnabled, setClientsEnabled] = useState(false);
@@ -820,12 +938,13 @@ export default function UpdatePage() {
 
       <div className="mx-auto max-w-5xl px-6 py-12">
         {logoImage && <img src={logoImage} alt="Your Dream Builders" className="mb-4 h-9 w-auto" />}
-        <h1 className="font-display text-3xl font-black uppercase tracking-tight text-ivory">Update Website Photos</h1>
+        <h1 className="font-display text-3xl font-black uppercase tracking-tight text-ivory">Update Website</h1>
         <p className="mt-1.5 font-sans text-sm text-ivory-dim">
           Changes here go live on the site immediately — no waiting.
         </p>
 
-        <div className="mt-7 mb-9 inline-flex gap-1 rounded-full border border-white/10 bg-charcoal-2 p-1">
+        {/* 2×2 grid on phones so all four tabs fit; one pill row on larger screens */}
+        <div className="mt-7 mb-9 grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-charcoal-2 p-1 sm:inline-flex sm:rounded-full">
           <button onClick={() => setTab("work")} className={tabClass(tab === "work")}>
             Work Photos
           </button>
@@ -835,9 +954,14 @@ export default function UpdatePage() {
           <button onClick={() => setTab("founder")} className={tabClass(tab === "founder")}>
             Founder Photo
           </button>
+          <button onClick={() => setTab("stats")} className={tabClass(tab === "stats")}>
+            Stats
+          </button>
         </div>
 
-        {tab === "founder" ? (
+        {tab === "stats" ? (
+          <StatsPanel password={password} />
+        ) : tab === "founder" ? (
           <FounderPhotoPanel password={password} />
         ) : tab === "work" ? (
           <>
