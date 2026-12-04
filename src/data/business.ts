@@ -18,7 +18,7 @@ export const BUSINESS = {
     { display: "+91 94964 69314", tel: "+919496469314" },
     { display: "+91 90488 10030", tel: "+919048810030" },
   ],
-  email: "yourdreambuilders@hotmail.com",
+  email: "info@yourdreambuilders.in",
   contactPerson: "Ambadi Venu, Manager",
   instagram: { handle: "@your_dream_builders", url: "https://www.instagram.com/your_dream_builders/" },
   facebookUrl: "https://www.facebook.com/yourdbuilders",
