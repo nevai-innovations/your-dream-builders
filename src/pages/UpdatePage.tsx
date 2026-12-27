@@ -897,12 +897,14 @@ export default function UpdatePage() {
   const [photos, setPhotos] = useState<Photo[] | null>(null);
   const [clients, setClients] = useState<Client[] | null>(null);
   const [clientsEnabled, setClientsEnabled] = useState(false);
+  // Storage unreachable -- say so, rather than showing "no photos yet".
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     fetch("/api/photos")
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data: Photo[]) => setPhotos(sortByOrder(data)))
-      .catch(() => setPhotos([]));
+      .catch(() => setLoadFailed(true));
   }, []);
 
   // With the password, the API returns every entry even while the section is
@@ -910,12 +912,12 @@ export default function UpdatePage() {
   useEffect(() => {
     if (!password) return;
     fetch("/api/clients", { headers: { "x-update-password": password } })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data: { enabled: boolean; clients: Client[] }) => {
         setClients(sortByOrder(data.clients));
         setClientsEnabled(data.enabled);
       })
-      .catch(() => setClients([]));
+      .catch(() => setLoadFailed(true));
   }, [password]);
 
   if (!password) return <PasswordGate onUnlock={setPassword} />;
@@ -962,6 +964,13 @@ export default function UpdatePage() {
           </button>
         </div>
 
+        {loadFailed && (
+          <p role="alert" className="mb-8 rounded-xl border border-red-400/30 bg-red-400/[0.06] p-4 font-sans text-sm text-ivory">
+            The saved photos can&rsquo;t be loaded right now. They haven&rsquo;t been deleted. Please refresh in a few
+            minutes before making changes.
+          </p>
+        )}
+
         {tab === "stats" ? (
           <StatsPanel password={password} />
         ) : tab === "founder" ? (
@@ -970,7 +979,7 @@ export default function UpdatePage() {
           <>
             <AddPhotoForm password={password} onChanged={setPhotos} />
             <div className="mt-10 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
-              {photos === null && <p className="font-sans text-sm text-ivory-dim">Loading…</p>}
+              {photos === null && !loadFailed && <p className="font-sans text-sm text-ivory-dim">Loading…</p>}
               {photos?.length === 0 && (
                 <p className="font-sans text-sm text-ivory-dim">No photos yet — add your first one above.</p>
               )}
@@ -993,7 +1002,7 @@ export default function UpdatePage() {
             </p>
             <AddClientForm password={password} onChanged={setClients} />
             <div className="mt-10 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
-              {clients === null && <p className="font-sans text-sm text-ivory-dim">Loading…</p>}
+              {clients === null && !loadFailed && <p className="font-sans text-sm text-ivory-dim">Loading…</p>}
               {clients?.length === 0 && (
                 <p className="font-sans text-sm text-ivory-dim">No handovers yet — add your first one above.</p>
               )}

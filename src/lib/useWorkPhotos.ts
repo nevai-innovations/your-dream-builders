@@ -8,7 +8,7 @@ interface CmsPhoto {
 }
 
 /**
- * Prefers photos managed live through /update (Vercel Blob + the CMS API) so
+ * Prefers photos managed live through /update (S3 + the CMS API) so
  * the site owner can add/replace/remove work photos without a redeploy.
  * Falls back to the bundled src/assets/work/ images when the API route isn't
  * available -- e.g. a plain `vite dev` without `vercel dev`, or before the
@@ -35,7 +35,7 @@ export function useWorkPhotos(): string[] {
     load();
 
     // Pick up changes made in /update when the visitor comes back to this tab,
-    // without a manual refresh. (Not polling: every check costs a Blob request.)
+    // without a manual refresh. (Not polling: every check costs a storage request.)
     const onVisible = () => document.visibilityState === "visible" && load();
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("focus", onVisible);

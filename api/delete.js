@@ -1,8 +1,8 @@
 // Password-protected: removes a photo from the work gallery entirely.
-import { del } from "@vercel/blob";
 import { readManifest, writeManifest, checkPassword } from "./_manifest.js";
+import { deleteImage, withStorage } from "./_storage.js";
 
-export default async function handler(req, res) {
+export default withStorage(async function handler(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "Method not allowed" });
     return;
@@ -25,13 +25,8 @@ export default async function handler(req, res) {
     return;
   }
 
-  try {
-    await del(target.url);
-  } catch {
-    // Non-fatal -- still remove it from the manifest either way.
-  }
-
   const updated = photos.filter((p) => p.id !== id);
   await writeManifest(updated);
+  await deleteImage(target.url);
   res.status(200).json({ photos: updated });
-}
+});

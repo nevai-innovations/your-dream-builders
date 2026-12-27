@@ -2,9 +2,10 @@
 // render whatever photos currently exist. No password needed -- this is the
 // same information the public site already displays.
 import { readManifest } from "./_manifest.js";
+import { withStorage } from "./_storage.js";
 
-export default async function handler(req, res) {
+export default withStorage(async function handler(req, res) {
   const photos = await readManifest();
   res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
   res.status(200).json(photos);
-}
+});

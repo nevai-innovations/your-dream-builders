@@ -2,10 +2,10 @@
 // one's image/details. The client sends the image as base64 JSON (not
 // multipart) to avoid pulling in a form-parsing dependency for what's a
 // handful of small images at a time.
-import { put, del } from "@vercel/blob";
 import { readManifest, writeManifest, checkPassword } from "./_manifest.js";
+import { deleteImage, isSupportedImage, putImage, withStorage } from "./_storage.js";
 
-export default async function handler(req, res) {
+export default withStorage(async function handler(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "Method not allowed" });
     return;
@@ -26,7 +26,11 @@ export default async function handler(req, res) {
     return;
   }
 
-  const ext = imageType.split("/")[1] || "jpg";
+  if (!isSupportedImage(imageType)) {
+    res.status(400).json({ error: "The file must be a photo (JPG, PNG or WebP)" });
+    return;
+  }
+
   const buffer = Buffer.from(imageBase64, "base64");
   const isReplace = Boolean(id);
 
@@ -37,27 +41,14 @@ export default async function handler(req, res) {
     return;
   }
 
-  const blob = await put(`work/${crypto.randomUUID()}.${ext}`, buffer, {
-    access: "public",
-    contentType: imageType,
-  });
-
-  // Clean up the old image so replacing a photo doesn't leave orphaned
-  // storage behind every time.
-  if (existing) {
-    try {
-      await del(existing.url);
-    } catch {
-      // Non-fatal -- the new photo still needs to go live either way.
-    }
-  }
+  const url = await putImage("work", buffer, imageType);
 
   const entry = {
     id: existing ? existing.id : crypto.randomUUID(),
     title,
     category,
     location: location || "",
-    url: blob.url,
+    url,
     order: existing ? existing.order : photos.length,
   };
 
@@ -66,5 +57,7 @@ export default async function handler(req, res) {
     : [...photos, entry];
 
   await writeManifest(updated);
+  // Only once the list no longer points at it: clean up the replaced photo.
+  if (existing) await deleteImage(existing.url);
   res.status(200).json({ photos: updated });
-}
+});

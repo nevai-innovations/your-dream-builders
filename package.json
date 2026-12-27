@@ -8,11 +8,10 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "seed:work": "node scripts/seed-work-photos.mjs",
-    "seed:clients": "node --env-file=.env.local scripts/seed-happy-clients.mjs"
+    "move:s3": "node --env-file=.env.local scripts/move-to-s3.mjs"
   },
   "dependencies": {
-    "@vercel/blob": "^2.8.0",
+    "@aws-sdk/client-s3": "^3.1197.0",
     "framer-motion": "^13.1.1",
     "gsap": "^3.15.0",
     "lenis": "^1.3.26",
@@ -24,6 +23,7 @@
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
+    "@vercel/blob": "^3.0.1",
     "@vitejs/plugin-react": "^6.1.0",
     "autoprefixer": "^10.5.4",
     "oxlint": "^1.79.0",

@@ -1,5 +1,5 @@
 // Local preview of the real handover entries (see HappyClients.tsx, /?demo-clients),
-// read straight from the seed folder that scripts/seed-happy-clients.mjs uploads.
+// read straight from the seed folder that scripts/move-to-s3.mjs uploads.
 // Only loaded in dev, so none of this ships in the production bundle -- on the live
 // site the section reads entries from the /api/clients store instead.
 import seed from "../../scripts/happy-clients-seed/clients.json";

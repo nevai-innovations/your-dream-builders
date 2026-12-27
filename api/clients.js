@@ -3,7 +3,6 @@
 //           section is enabled; with the admin password, always the full list.
 //   POST -> password-protected add / edit / delete / enable-disable, from /update
 // One route handles all of it to keep the number of serverless functions low.
-import { put, del } from "@vercel/blob";
 import {
   readManifest,
   writeManifest,
@@ -12,12 +11,13 @@ import {
   checkPassword,
   CLIENTS_MANIFEST_PATH,
 } from "./_manifest.js";
+import { deleteImage, isSupportedImage, putImage, withStorage } from "./_storage.js";
 
 const LIMITS = { name: 80, location: 80, quote: 600 };
 
 const clean = (value, max) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
-export default async function handler(req, res) {
+export default withStorage(async function handler(req, res) {
   if (req.method === "GET") {
     const { clientsEnabled } = await readSettings();
     const isAdmin = checkPassword(req);
@@ -56,13 +56,13 @@ export default async function handler(req, res) {
   }
 
   if (body.action === "delete") {
-    try {
-      await del(existing.url);
-    } catch {
-      // Non-fatal -- still remove it from the list either way.
+    if (!existing) {
+      res.status(400).json({ error: "Missing id" });
+      return;
     }
     const updated = clients.filter((c) => c.id !== existing.id);
     await writeManifest(updated, CLIENTS_MANIFEST_PATH);
+    await deleteImage(existing.url);
     res.status(200).json({ enabled: clientsEnabled, clients: updated });
     return;
   }
@@ -93,28 +93,13 @@ export default async function handler(req, res) {
     res.status(400).json({ error: "Choose a handover photo" });
     return;
   }
-  if (imageBase64 && !(typeof imageType === "string" && imageType.startsWith("image/"))) {
-    res.status(400).json({ error: "The file must be an image" });
+  if (imageBase64 && !isSupportedImage(imageType)) {
+    res.status(400).json({ error: "The file must be a photo (JPG, PNG or WebP)" });
     return;
   }
 
   let url = existing?.url;
-  if (imageBase64) {
-    const ext = imageType.split("/")[1] || "jpg";
-    const blob = await put(`clients/${crypto.randomUUID()}.${ext}`, Buffer.from(imageBase64, "base64"), {
-      access: "public",
-      contentType: imageType,
-    });
-    // Clean up the old photo so replacing one doesn't leave orphaned storage.
-    if (existing) {
-      try {
-        await del(existing.url);
-      } catch {
-        // Non-fatal -- the new photo still needs to go live either way.
-      }
-    }
-    url = blob.url;
-  }
+  if (imageBase64) url = await putImage("clients", Buffer.from(imageBase64, "base64"), imageType);
 
   const entry = {
     id: existing ? existing.id : crypto.randomUUID(),
@@ -127,5 +112,7 @@ export default async function handler(req, res) {
   const updated = existing ? clients.map((c) => (c.id === entry.id ? entry : c)) : [...clients, entry];
 
   await writeManifest(updated, CLIENTS_MANIFEST_PATH);
+  // Only once the list no longer points at it: clean up the replaced photo.
+  if (existing && url !== existing.url) await deleteImage(existing.url);
   res.status(200).json({ enabled: clientsEnabled, clients: updated });
-}
+});

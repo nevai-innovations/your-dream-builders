@@ -4,6 +4,7 @@
 //   POST -> password-protected { stats: { projectsCompleted, yearsExperience } }
 //           an empty/null value resets that number to its default
 import { readSettings, writeSettings, checkPassword } from "./_manifest.js";
+import { withStorage } from "./_storage.js";
 
 const MAX = 100000;
 
@@ -15,7 +16,7 @@ function parseCount(value, label) {
   return { value: n };
 }
 
-export default async function handler(req, res) {
+export default withStorage(async function handler(req, res) {
   if (req.method === "GET") {
     const { stats } = await readSettings();
     res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
@@ -45,4 +46,4 @@ export default async function handler(req, res) {
   const stats = { projectsCompleted: projects.value, yearsExperience: years.value };
   await writeSettings({ ...settings, stats });
   res.status(200).json({ stats });
-}
+});
